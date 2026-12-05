@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="paknevis (پاک‌نویس): Persian text linter and auto-fixer" width="100%">
+<a href="https://mrzroot.github.io/paknevis/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/mrz-banner-dark.svg"><img src=".github/assets/mrz-banner-light.svg" alt="paknevis (پاک‌نویس): Persian text linter and auto-fixer" width="100%"></picture></a>
 
 # پاک‌نویس · paknevis
 
