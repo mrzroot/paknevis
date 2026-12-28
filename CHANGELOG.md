@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Check and fix Persian prose in reStructuredText (`.rst`) files while preserving literal blocks, inline literals, directives, roles, list markers, hyperlink references and targets ([#2](https://github.com/mrzroot/paknevis/issues/2)).
+
 ## [0.1.0] - 2026-10-08
 
 First public release.

@@ -199,6 +199,19 @@ class TestFix:
         assert run("fix", "--digits", "latin", "--ezafe", "hamza", "--teh-marbuta", "teh", "d.txt") == EXIT_OK
         assert path.read_text(encoding="utf-8") == "سال 1402 و نامهٔ من و رحمت\n"
 
+    def test_rst_discovery_and_forced_syntax(self, project: Path) -> None:
+        folder = project / "manual"
+        folder.mkdir()
+        data = "\ufeffعلي::\r\n\r\n    علي\r\n"
+        path = folder / "intro.rst"
+        path.write_bytes(data.encode())
+        assert run("check", "manual") == EXIT_ISSUES
+        assert run("fix", "manual") == EXIT_OK
+        assert path.read_bytes() == "\ufeffعلی::\r\n\r\n    علي\r\n".encode()
+        assert run("check", "manual") == EXIT_OK
+        path.rename(folder / "intro.txt")
+        assert run("check", "--syntax", "rst", "manual/intro.txt") == EXIT_OK
+
     def test_forced_syntax(self, project: Path) -> None:
         path = project / "notes.txt"
         path.write_text("`كد` و كتاب\n", encoding="utf-8")
