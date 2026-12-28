@@ -7,7 +7,7 @@
 **ویراستار خودکار متن فارسی — Persian text linter & auto-fixer**
 
 Prettier/ESLint for Persian writing: ZWNJ, Arabic characters, punctuation, digits and common misspellings —
-safe for Markdown, HTML and LaTeX (XePersian).
+safe for Markdown, HTML, reStructuredText and LaTeX (XePersian).
 
 [![CI](https://github.com/mrzroot/paknevis/actions/workflows/ci.yml/badge.svg)](https://github.com/mrzroot/paknevis/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-teal.svg)](LICENSE)
@@ -116,7 +116,7 @@ for d in paknevis.lint("علي مي رود"):
 
 ### Highlights
 
-- **Format-aware.** Plain text, Markdown, HTML and LaTeX (with XePersian awareness). Code spans/blocks, URLs, e-mails, HTML tags and attributes, front matter, math, LaTeX commands and `\lr{…}` Latin text are protected. Optional `.docx` support preserves run formatting.
+- **Format-aware.** Plain text, Markdown, HTML, reStructuredText and LaTeX (with XePersian awareness). Code spans/blocks, URLs, e-mails, HTML tags and attributes, front matter, math, LaTeX commands and `\lr{…}` Latin text are protected. Optional `.docx` support preserves run formatting.
 - **Conservative by design.** Rules act only in Persian context: `Python 3.12`, `10GB` or `apple, orange` are left alone; joined «می» verbs are fixed only for a curated list of verb stems so nouns like «میز» or «میدان» are safe.
 - **25 rules**, each with an id (`PN203`) and a name (`zwnj-plural`), severity, bilingual explanation, examples and (where safe) an autofix. Every rule can be disabled.
 - **Idempotent.** `fix(fix(x)) == fix(x)`, verified with property-based tests along with “protected regions never change”.
@@ -164,7 +164,7 @@ $ cat notes.txt | paknevis fix -   # stdin → stdout
 | `paknevis rules` | List rules (`--format json\|markdown`) |
 | `paknevis explain RULE` | Explain a rule in English and Persian, with examples |
 
-Shared options: `--syntax plain|markdown|html|latex`, `--disable RULES`, `--enable RULES`, `--exclude GLOB`, `--digits persian|latin|keep`, `--ezafe zwnj|hamza`, `--teh-marbuta warn|heh|teh`, `--config FILE`, `--isolated`. Paths may be files, directories (`.md .markdown .mdx .txt .html .htm .tex`) or globs; `.git`, `node_modules`, virtualenvs and build folders are skipped. `.docx` files are processed when passed explicitly.
+Shared options: `--syntax plain|markdown|html|latex|rst`, `--disable RULES`, `--enable RULES`, `--exclude GLOB`, `--digits persian|latin|keep`, `--ezafe zwnj|hamza`, `--teh-marbuta warn|heh|teh`, `--config FILE`, `--isolated`. Paths may be files, directories (`.md .markdown .mdx .txt .html .htm .tex .rst`) or globs; `.git`, `node_modules`, virtualenvs and build folders are skipped. `.docx` files are processed when passed explicitly.
 
 **Exit codes:** `0` clean · `1` issues found / files would change · `2` usage, config or I/O error.
 
@@ -175,6 +175,7 @@ import paknevis
 
 paknevis.fix("كتاب هاي من")  # 'کتاب‌های من'
 paknevis.fix(md_text, syntax="markdown")  # code, links, HTML untouched
+paknevis.fix("علي و ``علي``", syntax="rst")  # 'علی و ``علي``'
 paknevis.fix(text, digits="latin", disable=["kashida"])
 
 for d in paknevis.lint("علي مي رود", syntax="plain"):
@@ -286,9 +287,12 @@ Run `paknevis explain <rule>` for the full bilingual explanation and examples.
 |---|---|
 | all | URLs, e-mail addresses, `paknevis-disable` regions |
 | Plain text | `` `inline code` `` |
+| reStructuredText (`.rst`) | `::` literal blocks, inline literals, directives (including options and body), interpreted text with explicit or default roles, list markers, hyperlink references and targets |
 | Markdown | front matter (`---`/`+++`), fenced & indented code, inline code, link/image destinations and titles, reference definitions, autolinks, raw HTML tags/comments, `$math$`/`$$math$$`, ordered-list numbers, footnote labels, `{#attrs}`, `:emoji:`, `{{ templates }}` |
 | HTML | tags and attributes, comments, entities, `<pre> <code> <script> <style> <textarea> <kbd> <samp> <math> <svg>` |
 | LaTeX | commands and their options/arguments (except prose arguments of `\section`, `\caption`, `\footnote`, `\textbf`, `\emph`, …), comments, `$…$`, `\(…\)`, `\[…\]`, math/verbatim/listing/TikZ environments, XePersian `\lr{…}`, `\latin{…}` and `latin`/`LTR` environments, `\verb` |
+
+In reStructuredText, a section title matching a named reference stays unchanged so the link still works. If a fix makes another title wider, paknevis extends its underline and any matching overline to fit. In single-line grid cells, paknevis checks only changes that preserve both the number of characters and the display width. It leaves multiline or spanning rows unchanged. Reference matching supports ordinary grid cells and local comma-separated fields in `csv-table` directives.
 
 ### Limitations
 

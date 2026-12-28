@@ -92,7 +92,15 @@ def test_severity_override() -> None:
 def test_syntax_aliases() -> None:
     assert paknevis.fix("`كتاب`", syntax="md") == "`كتاب`"
     with pytest.raises(ValueError, match="unknown syntax"):
-        paknevis.fix("x", syntax="rst")
+        paknevis.fix("x", syntax="unknown")
+
+
+def test_rst_diagnostics_use_original_positions() -> None:
+    text = ".. code:: python\n\n    علي\n\n``علي`` و علي"
+    (issue,) = paknevis.lint(text, syntax="rst")
+    assert (issue.line, issue.column, issue.offset) == (5, 13, len(text) - 1)
+    assert text[issue.offset : issue.end_offset] == issue.original == "ي"
+    assert paknevis.fix(text, syntax="rst") == text[:-1] + "ی"
 
 
 def test_linter_fix_with_report() -> None:

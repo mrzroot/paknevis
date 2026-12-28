@@ -10,7 +10,8 @@ from functools import lru_cache
 from .config import Config
 from .dictionary import builtin_dictionary
 from .formats import normalize_syntax, prose_chunks, protected_spans
-from .models import Diagnostic, Finding, Severity, Span
+from .formats.rst import extend_title_rules, fits_cell, grid_rows
+from .models import Diagnostic, Finding, Severity
 from .rules import ALL_RULES, Context, Rule, resolve_rule_name
 
 __all__ = ["FixResult", "Linter", "apply_findings"]
@@ -79,20 +80,24 @@ class Linter:
             spelling=self._spelling,
         )
 
-    def _chunks(self, text: str, syntax: str) -> list[Span]:
+    def _chunks(self, text: str, syntax: str) -> Iterable[tuple[int, int, bool]]:
         spans = protected_spans(text, syntax, latex_text_commands=self.config.latex_text_commands)
-        return prose_chunks(text, spans)
+        rows = grid_rows(text) if syntax == "rst" else set()
+        for start, end in prose_chunks(text, spans):
+            yield start, end, bool(rows) and text.rfind("\n", 0, start) + 1 in rows
 
     def lint(self, text: str, *, syntax: str = "plain", path: str | None = None) -> list[Diagnostic]:
         """Return diagnostics for *text*, sorted by position."""
         syntax = normalize_syntax(syntax)
         line_starts = _line_starts(text)
         diagnostics: list[Diagnostic] = []
-        for start, end in self._chunks(text, syntax):
+        for start, end, fixed_width in self._chunks(text, syntax):
             chunk = text[start:end]
             ctx = self._context(syntax, text, start, end)
             for rule in self.rules:
                 for finding in rule.find(chunk, ctx):
+                    if fixed_width and not fits_cell(chunk, finding):
+                        continue
                     diagnostics.append(self._diagnostic(rule, finding, text, start, line_starts, path))
         diagnostics.sort(key=lambda d: (d.offset, d.end_offset, d.code))
         return diagnostics
@@ -102,6 +107,8 @@ class Linter:
         syntax = normalize_syntax(syntax)
         for _ in range(MAX_PASSES):
             fixed = self._fix_once(text, syntax)
+            if syntax == "rst" and fixed != text:
+                fixed = extend_title_rules(text, fixed)
             if fixed == text:
                 return fixed
             text = fixed
@@ -117,14 +124,14 @@ class Linter:
     def _fix_once(self, text: str, syntax: str) -> str:
         pieces: list[str] = []
         cursor = 0
-        for start, end in self._chunks(text, syntax):
+        for start, end, fixed_width in self._chunks(text, syntax):
             pieces.append(text[cursor:start])
-            pieces.append(self._fix_chunk(text, start, end, syntax))
+            pieces.append(self._fix_chunk(text, start, end, syntax, fixed_width))
             cursor = end
         pieces.append(text[cursor:])
         return "".join(pieces)
 
-    def _fix_chunk(self, document: str, start: int, end: int, syntax: str) -> str:
+    def _fix_chunk(self, document: str, start: int, end: int, syntax: str, fixed_width: bool) -> str:
         chunk = document[start:end]
         ctx = self._context(syntax, document, start, end)
         for _ in range(MAX_PASSES):
@@ -132,7 +139,11 @@ class Linter:
             for rule in self.rules:
                 if not rule.fixable:
                     continue
-                findings = [f for f in rule.find(chunk, ctx) if f.replacement is not None]
+                findings = [
+                    f
+                    for f in rule.find(chunk, ctx)
+                    if f.replacement is not None and (not fixed_width or fits_cell(chunk, f))
+                ]
                 if findings:
                     chunk = apply_findings(chunk, findings)
             if chunk == before:

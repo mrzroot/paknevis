@@ -460,7 +460,7 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser."""
     parser = argparse.ArgumentParser(
         prog="paknevis",
-        description="پاک‌نویس — lint and fix Persian text in plain text, Markdown, HTML, LaTeX and .docx files.",
+        description="پاک‌نویس — lint and fix Persian text in plain text, Markdown, HTML, LaTeX, reStructuredText and .docx files.",
         epilog="Docs & playground: https://mrzroot.github.io/paknevis/",
     )
     parser.add_argument("-V", "--version", action="version", version=f"paknevis {__version__}")
@@ -475,7 +475,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     files = argparse.ArgumentParser(add_help=False)
     files.add_argument("paths", nargs="*", help="files, directories or globs ('-' for stdin)")
-    files.add_argument("--syntax", type=_syntax_arg, help="force syntax: plain, markdown, html or latex")
+    files.add_argument("--syntax", type=_syntax_arg, help="force syntax: plain, markdown, html, latex or rst")
     files.add_argument("--config", metavar="FILE", help="path to pyproject.toml or .paknevis.toml")
     files.add_argument("--isolated", action="store_true", help="ignore configuration files")
     files.add_argument("--disable", action="append", metavar="RULES", help="comma-separated rules to disable")

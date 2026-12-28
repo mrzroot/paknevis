@@ -8,8 +8,8 @@ Quick start::
     >>> [d.rule for d in paknevis.lint("علي")]
     ['arabic-yeh']
 
-Both functions accept ``syntax`` (``"plain"``, ``"markdown"``, ``"html"`` or
-``"latex"``) so that code, URLs, markup and math are never modified, plus a
+Both functions accept ``syntax`` (``"plain"``, ``"markdown"``, ``"html"``,
+``"latex"`` or ``"rst"``) so that code, URLs, markup and math are never modified, plus a
 :class:`Config` or keyword overrides such as ``digits="latin"`` or
 ``disable=["kashida"]``.
 """
@@ -54,7 +54,7 @@ def lint(text: str, *, syntax: str = "plain", config: Config | None = None, **op
 
     Args:
         text: The text to check.
-        syntax: ``"plain"``, ``"markdown"``, ``"html"`` or ``"latex"``
+        syntax: ``"plain"``, ``"markdown"``, ``"html"``, ``"latex"`` or ``"rst"``
             (aliases such as ``"md"`` and ``"tex"`` work too).
         config: Optional :class:`Config`; defaults to the built-in defaults.
         **options: Config overrides, e.g. ``digits="latin"``.

@@ -16,10 +16,11 @@ from .html import html_spans
 from .latex import latex_spans
 from .markdown import markdown_spans
 from .plain import plain_spans
+from .rst import rst_spans
 
 __all__ = ["SYNTAXES", "detect_syntax", "normalize_syntax", "prose_chunks", "protected_spans"]
 
-SYNTAXES = ("plain", "markdown", "html", "latex")
+SYNTAXES = ("plain", "markdown", "html", "latex", "rst")
 
 _ALIASES = {
     "plain": "plain",
@@ -33,6 +34,7 @@ _ALIASES = {
     "xhtml": "html",
     "latex": "latex",
     "tex": "latex",
+    "rst": "rst",
 }
 
 EXTENSIONS = {
@@ -48,12 +50,14 @@ EXTENSIONS = {
     ".xhtml": "html",
     ".tex": "latex",
     ".ltx": "latex",
+    ".rst": "rst",
 }
 
 _COMMENT_DIRECTIVE = {
     "markdown": re.compile(r"<!--[ \t]*paknevis-"),
     "html": re.compile(r"<!--[ \t]*paknevis-"),
     "latex": re.compile(r"%[ \t]*paknevis-"),
+    "rst": re.compile(r"^[ \t]*\.\.[ \t]+paknevis-", re.MULTILINE),
 }
 
 
@@ -80,6 +84,8 @@ def protected_spans(text: str, syntax: str = "plain", *, latex_text_commands: It
         spans = html_spans(text)
     elif syntax == "latex":
         spans, code = latex_spans(text, latex_text_commands)
+    elif syntax == "rst":
+        spans, code = rst_spans(text)
     else:
         spans = plain_spans(text)
     code = merge_spans(code)
